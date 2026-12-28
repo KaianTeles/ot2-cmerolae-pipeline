@@ -92,6 +92,24 @@ def add_parameters(parameters):
         minimum=0,
         maximum=100
     )
+    parameters.add_float(
+        variable_name="plate_floor_area",
+        display_name="Plate internal floor area (mm^2)",
+        description="Internal floor area of the poured plate. Leave at the default for the plates described in the protocol.",
+        default=10567.2,
+        minimum=1000,
+        maximum=30000
+    )
+
+    parameters.add_float(
+        variable_name="medium_density",
+        display_name="Medium density (g/mL)",
+        description="Density of the solidified medium. Leave at the default for the gellan gum medium described in the protocol.",
+        default=1.028,
+        minimum=0.5,
+        maximum=2.0
+    )
+
 def get_plate_slot_list(num_plates):
     """Returns a list of slot strings based on how many plates the user selected."""
     slot_order = ['3', '5', '6', '7', '8', '9', '10', '11']
@@ -115,7 +133,9 @@ def run(protocol: protocol_api.ProtocolContext):
     PLATE7 = protocol.params.Z_offset_plate_7
     PLATE8 = protocol.params.Z_offset_plate_8
 
-    GellanGumVolume=10567.2*0.001028
+    # Height of the medium bed per gram, derived from the plate geometry and the
+    # density of the medium; both are set in the Run Parameters of the Opentrons App.
+    GellanGumVolume = protocol.params.plate_floor_area * protocol.params.medium_density / 1000
 
     PLATEADJUSTED1 = PLATE1 / (GellanGumVolume)
     PLATEADJUSTED2 = PLATE2 / (GellanGumVolume)
